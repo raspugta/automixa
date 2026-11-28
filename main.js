@@ -295,12 +295,21 @@
     });
   }
 
-  /* ---------------- background colour per section ---------------- */
-  const root = document.documentElement;
-  $$("[data-bg]").forEach((sec) => ScrollTrigger.create({
-    trigger: sec, start: "top 55%", end: "bottom 55%",
-    onToggle: (s) => { if (!s.isActive) return; document.body.style.backgroundColor = sec.dataset.bg; document.body.style.color = sec.dataset.ink; root.style.setProperty("--bg", sec.dataset.bg); root.style.setProperty("--fg", sec.dataset.ink); },
-  }));
+  /* ---------------- background colour per section (live positions) ---------------- */
+  const root = document.documentElement, bgSecs = $$("[data-bg]");
+  let curSec = null, bgQueued = false;
+  const pickBg = () => {
+    bgQueued = false; const mid = innerHeight * 0.5;
+    for (const sec of bgSecs) {
+      const r = sec.getBoundingClientRect();
+      if (r.top <= mid && r.bottom > mid) {
+        if (curSec !== sec) { curSec = sec; document.body.style.backgroundColor = sec.dataset.bg; document.body.style.color = sec.dataset.ink; root.style.setProperty("--bg", sec.dataset.bg); root.style.setProperty("--fg", sec.dataset.ink); }
+        break;
+      }
+    }
+  };
+  const queueBg = () => { if (bgQueued) return; bgQueued = true; requestAnimationFrame(pickBg); };
+  addEventListener("scroll", queueBg, { passive: true }); addEventListener("resize", queueBg); pickBg();
 
   addEventListener("load", () => ScrollTrigger.refresh());
 })();
