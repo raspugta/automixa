@@ -308,7 +308,7 @@
       }
     }
   };
-  const queueBg = () => { if (bgQueued) return; bgQueued = true; requestAnimationFrame(pickBg); };
+  const queueBg = () => pickBg(); // 8 rect reads per scroll event: cheap, and never lags behind
   addEventListener("scroll", queueBg, { passive: true }); addEventListener("resize", queueBg); pickBg();
 
   addEventListener("load", () => ScrollTrigger.refresh());
