@@ -56,6 +56,8 @@
       onUpdate: () => { $("#count").textContent = Math.round(c.v); knob.setAttribute("cx", 160 + c.v * 1.58); },
       onComplete: intro });
   } else intro();
+  // safety net: never leave the loader up (e.g. a background tab pauses animation frames)
+  setTimeout(() => { const l = $("#loader"); if (l && document.body.classList.contains("is-loading")) { intro(); } else if (l) { setTimeout(() => $("#loader") && $("#loader").remove(), 1500); } }, 4000);
 
   /* ---------------- contour lines (marching squares over animated noise) ---------------- */
   const perm = new Uint8Array(512); { const p = [...Array(256).keys()]; let s = 7; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
@@ -200,13 +202,6 @@
   ScrollTrigger.create({ trigger: ".hero", start: "top top", end: "bottom top", scrub: true, onUpdate: (s) => (heroProgress = s.progress) });
   gsap.to(".hero-copy", { yPercent: -40, opacity: 0, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "60% top", scrub: true } });
 
-  /* ---------------- background colour per section ---------------- */
-  const root = document.documentElement;
-  $$("[data-bg]").forEach((sec) => ScrollTrigger.create({
-    trigger: sec, start: "top 55%", end: "bottom 55%",
-    onToggle: (s) => { if (!s.isActive) return; document.body.style.backgroundColor = sec.dataset.bg; document.body.style.color = sec.dataset.ink; root.style.setProperty("--bg", sec.dataset.bg); root.style.setProperty("--fg", sec.dataset.ink); },
-  }));
-
   /* ---------------- statement: words light up ---------------- */
   $$(".split").forEach((el) => {
     const wrap = (node) => {
@@ -297,6 +292,13 @@
       m.addEventListener("pointerleave", () => { mx(0); my(0); });
     });
   }
+
+  /* ---------------- background colour per section ---------------- */
+  const root = document.documentElement;
+  $$("[data-bg]").forEach((sec) => ScrollTrigger.create({
+    trigger: sec, start: "top 55%", end: "bottom 55%",
+    onToggle: (s) => { if (!s.isActive) return; document.body.style.backgroundColor = sec.dataset.bg; document.body.style.color = sec.dataset.ink; root.style.setProperty("--bg", sec.dataset.bg); root.style.setProperty("--fg", sec.dataset.ink); },
+  }));
 
   addEventListener("load", () => ScrollTrigger.refresh());
 })();
