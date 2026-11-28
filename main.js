@@ -40,12 +40,14 @@
   });
 
   /* ---------------- preloader ---------------- */
+  let introDone = false;
   function intro() {
+    if (introDone) return; introDone = true;
     document.body.classList.remove("is-loading");
     if (lenis) lenis.start();
     if (!hasGsap) { $("#loader").remove(); return; }
     gsap.timeline()
-      .to("#loader", { yPercent: -100, duration: 0.9, ease: "expo.inOut", onComplete: () => $("#loader").remove() })
+      .to("#loader", { yPercent: -100, duration: 0.9, ease: "expo.inOut", onComplete: () => $("#loader") && $("#loader").remove() })
       .from(".hero-title .line > span", { yPercent: 110, duration: 1, stagger: 0.08, ease: "expo.out" }, "-=0.35")
       .from(".hero-foot > *", { opacity: 0, y: 20, duration: 0.8, stagger: 0.08 }, "-=0.7")
       .from(".nav", { y: -30, opacity: 0, duration: 0.8 }, "-=0.8");
