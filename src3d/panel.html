@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><!-- silk-screen artwork: panel.html#plate | #bridge | #vu -->
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800;900&family=Instrument+Serif:ital@1&display=block" rel="stylesheet">
+<style>*{margin:0}body{background:#17181a}svg{display:block}text{font-family:"Sofia Sans Condensed";font-weight:800;fill:#efe9df;letter-spacing:.03em}.s{font-family:"Instrument Serif";font-style:italic;font-weight:400;letter-spacing:0}</style>
+<body><script src="layout.gen.js"></script><script>
+const m=location.hash.slice(1), S=256, B="#efe9df", V="#ff4a1c"; let o="";
+const T=(x,y,t,s,a="middle",f=B,c="",op=1)=>o+=`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" style="fill:${f}" opacity="${op}" class="${c}">${t}</text>`;
+const Ln=(x1,y1,x2,y2,w=.012,f=B,op=1)=>o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f}" stroke-width="${w}" opacity="${op}"/>`;
+const Bx=(x,y,w,h,r=.12,f="none",s=B,sw=.012,op=1)=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${sw}" opacity="${op}"/>`;
+const ring=(x,y,r,n,len,every,w=.012)=>{for(let i=0;i<=n;i++){const a=(-225+270*i/n)*Math.PI/180,k=i%every?len*.55:len;Ln(x+Math.cos(a)*r,y+Math.sin(a)*r,x+Math.cos(a)*(r+k),y+Math.sin(a)*(r+k),w,i==n?V:B)}};
+let W,H;
+if(m=="plate"){ W=16;H=8.25; const X=x=>x+8,Y=y=>3.75-y;
+  o+=`<rect width="16" height="8.25" fill="#17181a"/>`;
+  L.channels.x.forEach((c,i)=>{const x=X(c);
+    if(i==4)o+=`<rect x="${x-.5}" y="${Y(3.62)}" width="1.02" height="7.92" rx=".1" fill="${V}"/>`; else Bx(x-.5,Y(3.62),1.02,7.92,.1,"none",B,.01,.35);
+    const ink=i==4?"#111":B;
+    ["Hook","Offer","Reach","Tone"].forEach((n,k)=>T(x,Y([3.3,2.54,1.76,.98][k])+.42,n.toUpperCase(),.105,"middle",ink));
+    [3.3,2.54,1.76,.98].forEach(y=>{for(let q=0;q<=10;q++){const a=(-225+27*q)*Math.PI/180;Ln(x+Math.cos(a)*.27,Y(y)+Math.sin(a)*.27,x+Math.cos(a)*.31,Y(y)+Math.sin(a)*.31,.012,ink)}});
+    T(x-.2,Y(-.12),"CUT",.1,"middle",ink);T(x+.2,Y(-.12),"KEEP",.1,"middle",ink);
+    const a=L.channels.y0,b=L.channels.y1; ["10","5","0","5","10","20","30","40","∞"].forEach((t,k)=>{const y=Y(b-(b-a)*k/8);Ln(x-.3,y,x-.14,y,.014,ink);if(k<8)Ln(x-.24,y+(b-a)/16,x-.14,y+(b-a)/16,.008,ink);T(x-.35,y+.035,t,.1,"end",ink)});
+    T(x,Y(-3.95),L.channels.names[i].toUpperCase(),i==3?.21:.25,"middle",ink); T(x,Y(-4.17),"CH "+(i+1),.11,"middle",ink,"",.7);
+  });
+  // logo bay
+  Bx(X(-1.78),Y(-.18),3.56,3.72,.22,"#0d0e0f",B,.012,.9); T(X(0),Y(-4.17),"CROSSFADE",.15); T(X(-1.7),Y(-4.17),"CREATIVE",.15,"start"); T(X(1.7),Y(-4.17),"AUTOMATION",.15,"end",V);
+  // volume
+  const vx=X(L.volume[0]),vy=Y(L.volume[1]); ring(vx,vy,1.08,44,.16,4,.018);
+  for(let i=0;i<=11;i++){const a=(-225+270*i/11)*Math.PI/180;T(vx+Math.cos(a)*1.4,vy+Math.sin(a)*1.4+.06,i,.19,"middle",i==11?V:B)}
+  T(vx,vy+1.3,"VOLUME",.2);
+  // phone bay
+  Bx(X(3.0-.98),Y(-.2),1.96,3.72,.24,"#0d0e0f",B,.012,.9);T(X(3),Y(-4.17),"REELS · 9:16",.15);
+  // aux + pads
+  L.knobs.slice(20).forEach(([x,y])=>{for(let q=0;q<=10;q++){const a=(-225+27*q)*Math.PI/180;Ln(X(x)+Math.cos(a)*.24,Y(y)+Math.sin(a)*.24,X(x)+Math.cos(a)*.28,Y(y)+Math.sin(a)*.28,.01)}});
+  ["CUT","GRADE","CAPTION","COVER","POST"].forEach((t,i)=>T(X(4.7+i*.62),Y(-1.38),t,.095)); ["CITY","AGE","BUDGET","A/B","CPL"].forEach((t,i)=>T(X(4.7+i*.62),Y(-2.16),t,.095));
+  Bx(X(4.32),Y(-.42),3.3,3.5,.14,"none",B,.01,.35);
+  Ln(X(4.45),Y(-2.33),X(7.45),Y(-2.33),.008,B,.4); L.pads.forEach(([x,y],i)=>T(X(x),Y(y)+.36,String(i+1).padStart(2,"0"),.1)); T(X(5.94),Y(-4.17),"TEN BRANDS · THIS WINTER",.15);
+  // switchboard
+  Bx(X(2.15),Y(3.55),5.5,3.42,.14,"none",B,.01,.35);
+  T(X(2.3),Y(.28),"WHATSAPP SWITCHBOARD",.17,"start"); T(X(7.5),Y(.28),"every lead gets an answer",.2,"end",V,"s");
+  L.jacks.forEach(([x,y],i)=>T(X(x),Y(y)+.42,(i<8?"IN ":i<16?"BOT ":"OUT ")+(i%8+1),.09));
+}
+if(m=="bridge"){ W=16;H=2.6; o+=`<rect width="16" height="2.6" fill="#17181a"/>`; const X=x=>x+8,Y=v=>2.6-v;
+  ["REACH","ENQUIRIES","COST / LEAD"].forEach((t,i)=>T(X(L.vus[i][0]),Y(.26),t,.17));
+  T(X(L.screen[0]),Y(.09),"WEBSITES",.13); T(X(L.grille[0]-2.15),Y(.14),"TALKBACK",.13,"start"); T(X(L.grille[0]+2.15),Y(.14),"AUTOMIXA · AMRITSAR · Nº 001",.13,"end",V);
+}
+if(m=="vu"){ W=1.6;H=1.2; o+=`<defs><radialGradient id="g" cy=".9"><stop offset="0" stop-color="#ffe9bd"/><stop offset="1" stop-color="#eec98a"/></radialGradient></defs><rect width="1.6" height="1.2" fill="url(#g)"/>`;
+  const cx=.8,cy=1.12,r=.74,A=t=>(-135+90*t)*Math.PI/180; o+=`<path d="M${cx+Math.cos(A(0))*r} ${cy+Math.sin(A(0))*r}A${r} ${r} 0 0 1 ${cx+Math.cos(A(.7))*r} ${cy+Math.sin(A(.7))*r}" fill="none" stroke="#1a1511" stroke-width=".014"/><path d="M${cx+Math.cos(A(.7))*r} ${cy+Math.sin(A(.7))*r}A${r} ${r} 0 0 1 ${cx+Math.cos(A(1))*r} ${cy+Math.sin(A(1))*r}" fill="none" stroke="#d6320a" stroke-width=".045"/>`;
+  ["0","2","5","10","20","50","99"].forEach((t,i)=>{const a=A(i/6),f=i>4?"#d6320a":"#1a1511";Ln(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cx+Math.cos(a)*(r+.07),cy+Math.sin(a)*(r+.07),.014,f);T(cx+Math.cos(a)*(r+.15),cy+Math.sin(a)*(r+.15)+.03,t,.1,"middle",f)}); T(.8,.9,"automixa",.12,"middle","#1a1511","s");
+}
+document.body.innerHTML=`<svg width="${m=="vu"?512:W*S}" viewBox="0 0 ${W} ${H}">${o}</svg>`;
+</script>
